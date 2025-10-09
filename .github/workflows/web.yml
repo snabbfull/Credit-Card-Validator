@@ -1,61 +1,54 @@
-name: Credit Card Validator
+name: Credit Card Validator Web CI/CD
 
 on:
   push:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: false
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  eslint:
+  build-and-deploy:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.14.0
-          cache: 'yarn'
-      - run: yarn install
-      - run: yarn lint
 
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.14.0
-          cache: 'yarn'
-      - run: yarn install
-      - run: yarn test
-      - run: yarn coverage
+    strategy:
+      matrix:
+        node-version: [18.x]
 
-  build:
-    needs: [eslint, test]
-    environment:
-      name: github-pages
-    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # 1️⃣ Клонируем репозиторий
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2️⃣ Устанавливаем Node.js
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
         with:
-          node-version: 22.14.0
-          cache: 'yarn'
-      - run: yarn install
-      - run: yarn build
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v4
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
+          node-version: ${{ matrix.node-version }}
+          cache: "yarn"
+
+      # 3️⃣ Устанавливаем зависимости
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # 4️⃣ Линтинг
+      - name: Lint code
+        run: yarn lint
+
+      # 5️⃣ Сборка проекта
+      - name: Build project
+        run: yarn build
+
+      # 6️⃣ Тесты
+      - name: Run tests
+        run: yarn test
+
+      # 7️⃣ Деплой на GitHub Pages
       - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+        uses: peaceiris/actions-gh-pages@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
