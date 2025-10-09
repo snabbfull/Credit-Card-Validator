@@ -1,0 +1,39 @@
+.img-container {
+  display: flex;
+  flex-direction: row;
+}
+
+.img {
+  width: 60px;
+  height: 40px;
+  margin: 5px;
+}
+
+.validator-input-string {
+  width: 200px;
+  height: 30px;
+  border: 1px solid black;
+  padding: 0;
+}
+
+.validator-btn {
+  width: 100px;
+  height: 32px;
+  padding: 0;
+  margin-left: 10px;
+  background-color:deepskyblue;
+  border: 1px solid gray;
+}
+
+.clear-btn {
+    width: 100px;
+    height: 32px;
+    padding: 0;
+    margin-left: 10px;
+    background-color: deepskyblue;
+    border: 1px solid gray;
+}
+
+.hidden {
+  filter: grayscale(1);
+}
