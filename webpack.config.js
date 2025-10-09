@@ -1,6 +1,7 @@
 const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
+const CopyWebpackPlugin = require("copy-webpack-plugin"); // ✅ добавлено
 
 module.exports = {
   mode: "development", // добавлено, чтобы не было warning-а
@@ -36,7 +37,7 @@ module.exports = {
       },
       {
         test: /\.(png|jpe?g|gif|svg)$/i,
-        type: "asset/resource", // заменяет file-loader/url-loader
+        type: "asset/resource",
         generator: {
           filename: "images/[name][ext]",
         },
@@ -58,6 +59,14 @@ module.exports = {
     new MiniCssExtractPlugin({
       filename: "[name].css",
       chunkFilename: "[id].css",
+    }),
+    new CopyWebpackPlugin({
+      patterns: [
+        {
+          from: path.resolve(__dirname, "src/licenses.txt"),
+          to: path.resolve(__dirname, "dist/licenses.txt"),
+        },
+      ],
     }),
   ],
 };

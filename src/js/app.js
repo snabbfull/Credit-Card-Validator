@@ -1,44 +1,49 @@
+/* eslint-disable prettier/prettier */
 import visaImg from "../img/visa.png";
 import mastercardImg from "../img/mc.png";
-import mirImg from "../img/mir.png";
+import amexImg from "../img/amex.png";
+import discoverImg from "../img/discover.png";
+import jcbImg from "../img/jcb.png";
+import dinersImg from "../img/diners.png";
 import { PaymentSystemValidator } from "./validator/validator.js";
 
 document.addEventListener("DOMContentLoaded", () => {
-  //Находим основной контейнер
+  // Находим основной контейнер
   const container = document.querySelector(".container");
 
-  //Создаем контейнер для добавления логотипов
+  // Создаём контейнер для логотипов
   const imgContainer = document.createElement("div");
   imgContainer.classList.add("img-container");
 
-  //Добавляем котейнер для логотипов в контейнер
+  // Добавляем контейнер логотипов в контейнер
   container.prepend(imgContainer);
 
-  //Создаем коллекцию логотипов
+  // Коллекция логотипов
   const logoImages = [
-    { img: visaImg, class: "visa-img", alt: "Логотип платежной системы" },
-    { img: mastercardImg, class: "mc-img", alt: "Логотип платежной системы" },
-    { img: mirImg, class: "mir-img", alt: "Логотип платежной системы" },
+    { img: visaImg, brand: "visa", alt: "Visa logo — used for demo (educational purpose)" },
+    { img: mastercardImg, brand: "mastercard", alt: "MasterCard logo — used for demo (educational purpose)" },
+    { img: amexImg, brand: "amex", alt: "American Express logo — used for demo (educational purpose)" },
+    { img: discoverImg, brand: "discover", alt: "Discover Int. logo — used for demo (educational purpose)" },
+    { img: jcbImg, brand: "jcb", alt: "JCB logo — used for demo (educational purpose)" },
+    { img: dinersImg, brand: "diners", alt: "Diners Club logo — used for demo (educational purpose)" },
   ];
 
-  //Добавляем все логотипы в контейнер
+  // Добавляем логотипы в контейнер
   logoImages.forEach((element) => {
     const img = document.createElement("img");
     img.classList.add("img");
-    img.classList.add(element.class);
+    img.dataset.brand = element.brand; // <-- Важно!
     img.src = element.img;
     img.alt = element.alt;
     imgContainer.append(img);
   });
 
-  //Создаем форму для валидатора
+  // Создаём форму
   const validatorForm = document.createElement("form");
   validatorForm.classList.add("validator-form");
-
-  //Добавляем форму в контейнер
   container.append(validatorForm);
 
-  //Создаем строку ввода номера карты
+  // Создаём поле ввода номера карты
   const inputString = document.createElement("input");
   inputString.classList.add("validator-input-string");
   inputString.id = "input-str";
@@ -46,28 +51,28 @@ document.addEventListener("DOMContentLoaded", () => {
   inputString.inputMode = "numeric";
   inputString.pattern = "\\d*";
   inputString.placeholder = "Введите номер карты";
-
-  //Добавляем строку ввода в форму
   validatorForm.append(inputString);
 
-  //Создаем кнопку для проверки номера карты
+  // Элемент для ошибок
+  const errorMessage = document.createElement("div");
+  errorMessage.classList.add("error-message");
+  errorMessage.id = "error-msg";
+  container.append(errorMessage); // переместим за форму — логичнее визуально
+
+  // Кнопка проверки
   const validatorBtn = document.createElement("button");
   validatorBtn.type = "submit";
   validatorBtn.classList.add("validator-btn");
   validatorBtn.textContent = "Проверить";
-
-  //Добавляем кнопку в форму
   validatorForm.append(validatorBtn);
 
-  //Создаем кнопку для очистки формы
+  // Кнопка очистки
   const clearBtn = document.createElement("button");
   clearBtn.classList.add("clear-btn");
   clearBtn.textContent = "Очистить";
-  clearBtn.type = "button"; //чтобы не было поведения по умолчанию
-
-  //Добавляем кнопку в форму
+  clearBtn.type = "button";
   validatorForm.append(clearBtn);
 
-  //Привязываем класс к контейнеру
-  const form = new PaymentSystemValidator(container);
+  // Привязываем класс валидатора
+  new PaymentSystemValidator(container);
 });
